@@ -6,6 +6,7 @@ import { getBadges } from '../utils/complaintUtils';
 const CitizenDashboard = ({ setActiveView, complaints = [] }) => {
   const { user, logout, addEcoPoints } = useAuth();
   const [activeTab, setActiveTab] = useState('overview');
+  const [redeemedItem, setRedeemedItem] = useState(null);
 
   const badges = getBadges(user?.ecoPoints || 0);
   const recentComplaints = complaints.slice(0, 3);
@@ -213,12 +214,19 @@ const CitizenDashboard = ({ setActiveView, complaints = [] }) => {
                     <p className="text-5xl mb-3">{reward.icon}</p>
                     <h4 className="font-bold text-gray-800 mb-2">{reward.item}</h4>
                     <p className="text-amber-600 font-bold text-lg mb-4">{reward.points} points</p>
-                    <button
-                      disabled={!user || user.ecoPoints < reward.points}
-                      className="w-full bg-emerald-500 hover:bg-emerald-600 disabled:bg-gray-300 text-white font-bold py-2 rounded-lg transition-all"
-                    >
-                      {(!user || user.ecoPoints < reward.points) ? 'Not Enough' : 'Redeem'}
-                    </button>
+                    {redeemedItem === reward.item ? (
+                      <p className="text-emerald-600 font-bold text-sm py-2">
+                        ✅ Redemption requested!
+                      </p>
+                    ) : (
+                      <button
+                        onClick={() => setRedeemedItem(reward.item)}
+                        disabled={!user || user.ecoPoints < reward.points}
+                        className="w-full bg-emerald-500 hover:bg-emerald-600 disabled:bg-gray-300 text-white font-bold py-2 rounded-lg transition-all"
+                      >
+                        {(!user || user.ecoPoints < reward.points) ? 'Not Enough' : 'Redeem'}
+                      </button>
+                    )}
                   </div>
                 ))}
               </div>

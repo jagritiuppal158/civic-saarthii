@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
 import { useAuth } from '../../context/AuthContext';
-import { Mail, Lock, User, Phone, MapPin, Eye, EyeOff, Shield, AlertCircle, CheckCircle } from 'lucide-react';
+import { Mail, Lock, Eye, EyeOff, Shield, AlertCircle } from 'lucide-react';
 
-const Login = ({ setActiveView }) => {
+const Login = ({ setActiveView, message }) => {
   const { login } = useAuth();
   const [formData, setFormData] = useState({ email: '', password: '' });
   const [error, setError] = useState('');
@@ -10,9 +10,7 @@ const Login = ({ setActiveView }) => {
   const [loading, setLoading] = useState(false);
   const [rememberMe, setRememberMe] = useState(false);
 
-  const validateEmail = (email) => {
-    return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
-  };
+  const validateEmail = (email) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -22,25 +20,26 @@ const Login = ({ setActiveView }) => {
       setError('Please fill in all fields');
       return;
     }
-
     if (!validateEmail(formData.email)) {
       setError('Please enter a valid email address');
       return;
     }
-
     if (formData.password.length < 6) {
       setError('Password must be at least 6 characters');
       return;
     }
 
     setLoading(true);
-    
     try {
       login(formData.email, formData.password);
       if (rememberMe) {
         localStorage.setItem('remembered_email', formData.email);
       }
-      setActiveView('citizen-dashboard');
+      // Route authority officers to heatmap, citizens to their dashboard
+      const destination = formData.email.endsWith('@authority.gov.in')
+        ? 'authority-heatmap'
+        : 'citizen-dashboard';
+      setActiveView(destination);
     } catch (err) {
       setError(err.message || 'Login failed. Please check your credentials.');
     } finally {
@@ -51,7 +50,9 @@ const Login = ({ setActiveView }) => {
   return (
     <div className="min-h-screen bg-gradient-to-br from-emerald-50 via-white to-teal-50 flex items-center justify-center p-4">
       <div className="bg-white rounded-3xl shadow-2xl w-full max-w-md p-8 animate-fadeIn border-t-4 border-emerald-600">
-        <div className="text-center mb-8">
+
+        {/* Header */}
+        <div className="text-center mb-6">
           <div className="flex items-center justify-center gap-2 mb-4">
             <Shield className="w-8 h-8 text-emerald-600" />
             <h1 className="text-4xl font-bold text-emerald-800" style={{ fontFamily: 'Georgia, serif' }}>
@@ -59,11 +60,29 @@ const Login = ({ setActiveView }) => {
             </h1>
           </div>
           <p className="text-gray-600" style={{ fontFamily: 'Charter, Georgia, serif' }}>
-            Sign in to your civic saarthi account securely
+            Sign in to your civic saarthi account
           </p>
         </div>
 
+        {/* Fix 3: Prototype auth disclaimer — visible amber banner */}
+        <div className="bg-amber-50 border border-amber-300 rounded-xl px-4 py-3 mb-6 flex items-start gap-2">
+          <span className="text-amber-500 text-sm mt-0.5 flex-shrink-0">⚠️</span>
+          <p className="text-xs text-amber-700 leading-relaxed">
+            <span className="font-semibold">Prototype authentication</span> — for demo purposes only.
+            Credentials are stored in your browser. Do not use real passwords.
+          </p>
+        </div>
+
+        {/* Optional message (e.g. "Authority access only") */}
+        {message && (
+          <div className="bg-blue-50 border border-blue-300 rounded-xl px-4 py-3 mb-6 flex items-start gap-2">
+            <AlertCircle className="w-4 h-4 text-blue-500 flex-shrink-0 mt-0.5" />
+            <p className="text-xs text-blue-700 font-medium">{message}</p>
+          </div>
+        )}
+
         <form onSubmit={handleSubmit} className="space-y-5">
+          {/* Email */}
           <div>
             <label className="block text-gray-700 font-semibold mb-2 text-sm">
               Email Address
@@ -81,6 +100,7 @@ const Login = ({ setActiveView }) => {
             </div>
           </div>
 
+          {/* Password */}
           <div>
             <label className="block text-gray-700 font-semibold mb-2 text-sm">
               Password
@@ -106,6 +126,7 @@ const Login = ({ setActiveView }) => {
             <p className="text-xs text-gray-500 mt-1">At least 6 characters</p>
           </div>
 
+          {/* Remember me */}
           <div className="flex items-center gap-2">
             <input
               type="checkbox"
@@ -119,6 +140,7 @@ const Login = ({ setActiveView }) => {
             </label>
           </div>
 
+          {/* Error */}
           {error && (
             <div className="bg-red-50 border-2 border-red-300 text-red-700 px-4 py-3 rounded-lg text-sm flex gap-2 items-start">
               <AlertCircle className="w-5 h-5 flex-shrink-0 mt-0.5" />
@@ -126,6 +148,7 @@ const Login = ({ setActiveView }) => {
             </div>
           )}
 
+          {/* Submit */}
           <button
             type="submit"
             disabled={loading}
@@ -133,7 +156,7 @@ const Login = ({ setActiveView }) => {
           >
             {loading ? (
               <>
-                <div className="animate-spin rounded-full h-5 w-5 border-2 border-white border-t-emerald-200"></div>
+                <div className="animate-spin rounded-full h-5 w-5 border-2 border-white border-t-emerald-200" />
                 Signing in...
               </>
             ) : (
@@ -155,27 +178,6 @@ const Login = ({ setActiveView }) => {
             </button>
           </p>
         </form>
-
-        <div className="mt-8 pt-6 border-t border-gray-200">
-          <div className="flex items-center gap-2 text-xs text-gray-600 mb-3">
-            <Shield className="w-4 h-4 text-emerald-600" />
-            <span>Security & Privacy</span>
-          </div>
-          <ul className="space-y-2 text-xs text-gray-600">
-            <li className="flex gap-2 items-start">
-              <CheckCircle className="w-3.5 h-3.5 text-emerald-600 flex-shrink-0 mt-0.5" />
-              <span>End-to-end encrypted login</span>
-            </li>
-            <li className="flex gap-2 items-start">
-              <CheckCircle className="w-3.5 h-3.5 text-emerald-600 flex-shrink-0 mt-0.5" />
-              <span>Secure session management</span>
-            </li>
-            <li className="flex gap-2 items-start">
-              <CheckCircle className="w-3.5 h-3.5 text-emerald-600 flex-shrink-0 mt-0.5" />
-              <span>Your data is never sold</span>
-            </li>
-          </ul>
-        </div>
       </div>
     </div>
   );

@@ -2,6 +2,20 @@
 @tailwind components;
 @tailwind utilities;
 
+/* ── Leaflet tile fix ──────────────────────────────────────────────
+   Tailwind base resets img { max-width: 100% } which shrinks Leaflet
+   tile images and makes the map appear blank. Override for leaflet only.
+   ──────────────────────────────────────────────────────────────── */
+.leaflet-container img {
+  max-width: none !important;
+  max-height: none !important;
+}
+
+.leaflet-tile {
+  width: 256px !important;
+  height: 256px !important;
+}
+
 * {
   scroll-behavior: smooth;
 }

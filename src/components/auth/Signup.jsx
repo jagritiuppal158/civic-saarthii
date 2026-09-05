@@ -33,7 +33,11 @@ const Signup = ({ setActiveView }) => {
         phone: formData.phone,
         location: formData.location
       });
-      setActiveView('citizen-dashboard');
+      // Route authority officers to heatmap, regular citizens to dashboard
+      const destination = formData.email.endsWith('@authority.gov.in')
+        ? 'authority-heatmap'
+        : 'citizen-dashboard';
+      setActiveView(destination);
     } catch (err) {
       setError(err.message || 'Signup failed. Please try again.');
     } finally {

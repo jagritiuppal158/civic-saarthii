@@ -19,7 +19,7 @@ const AuthorityHeatmap = ({ setActiveView, complaints = [] }) => {
   const [selectedZone, setSelectedZone] = useState(null);
 
   useEffect(() => {
-    // Initialize mock heatmap data
+    // Keep mock zone data for the sidebar/stats panel
     setHeatmapData(generateMockHeatmapData());
   }, []);
 
@@ -120,9 +120,9 @@ const AuthorityHeatmap = ({ setActiveView, complaints = [] }) => {
           <h2 className="text-2xl font-bold text-gray-800 mb-8">Problem Zone Distribution</h2>
 
           <div className="grid lg:grid-cols-3 gap-6">
-            {/* Interactive Leaflet Map */}
+            {/* Interactive Leaflet Map — receives real complaints for live pins */}
             <div className="lg:col-span-2">
-              <MapHeatmap selectedCategory={selectedCategory} />
+              <MapHeatmap selectedCategory={selectedCategory} complaints={complaints} />
               <div className="mt-4 text-xs text-gray-500 bg-gray-50 p-4 rounded-lg">
                 <p className="font-semibold mb-2">📍 Intensity Legend:</p>
                 <div className="space-y-1">

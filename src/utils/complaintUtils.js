@@ -1,10 +1,14 @@
 // Complaint ID Generator
-export const generateComplaintId = (city) => {
-  const cityCode = city.substring(0, 3).toUpperCase();
+export const generateComplaintId = (location = '') => {
+  // Extract first 3 letters of the location the user typed, uppercase.
+  // Fall back to 'CIV' if location is empty or too short.
+  const raw = location.trim();
+  const cityCode = raw.length >= 3
+    ? raw.substring(0, 3).toUpperCase().replace(/[^A-Z]/g, 'X')
+    : 'CIV';
   const year = new Date().getFullYear();
-  const timestamp = Date.now();
-  const randomNum = Math.floor(Math.random() * 1000).toString().padStart(6, '0');
-  
+  const randomNum = Math.floor(Math.random() * 1000000).toString().padStart(6, '0');
+
   return `CS-${cityCode}-${year}-${randomNum}`;
 };
 
